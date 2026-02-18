@@ -1,8 +1,6 @@
 # Тесты для личного кабинета.
 
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.main_page import MainPage
 from pages.login_page import LoginPage
 from pages.personal_account_page import PersonalAccountPage
@@ -28,11 +26,8 @@ class TestPersonalAccount:
         main_page.open()  # Возвращаемся на главную после логина
         main_page.click_personal_account()
         
-        # Ждем загрузки страницы личного кабинета
-        wait = WebDriverWait(driver, 10)
-        wait.until(lambda d: "/account" in d.current_url)
-        
         personal_account_page = PersonalAccountPage(driver)
+        personal_account_page.wait_for_profile_page()
         assert personal_account_page.is_on_profile_page(), \
             "Не удалось перейти в личный кабинет"
     
@@ -55,10 +50,9 @@ class TestPersonalAccount:
         personal_account_page.click_orders_history()
         
         # Ждем перехода в раздел истории заказов
-        wait = WebDriverWait(driver, 10)
-        wait.until(lambda d: "order-history" in d.current_url)
+        personal_account_page.wait_for_orders_history_page()
         
-        assert "order-history" in driver.current_url, \
+        assert personal_account_page.is_element_visible(personal_account_page.locators.ORDERS_HISTORY_BUTTON), \
             "Не удалось перейти в раздел 'История заказов'"
     
     @allure.story("Выход из аккаунта")
@@ -77,17 +71,13 @@ class TestPersonalAccount:
         main_page.open()
         main_page.click_personal_account()
         
-        # Ждем загрузки страницы профиля
-        wait = WebDriverWait(driver, 10)
-        wait.until(lambda d: "/account" in d.current_url)
-        
         personal_account_page = PersonalAccountPage(driver)
+        personal_account_page.wait_for_profile_page()
         personal_account_page.click_logout()
         
         # Проверяем, что вернулись на страницу входа (проверяем наличие поля email)
         login_page = LoginPage(driver)
-        wait = WebDriverWait(driver, 10)
-        wait.until(EC.presence_of_element_located(login_page.locators.EMAIL_INPUT))
+        login_page.wait_for_login_page()
         
         assert login_page.is_element_visible(login_page.locators.EMAIL_INPUT), \
             "Выход из аккаунта не выполнен - поле email не найдено"

@@ -1,8 +1,6 @@
 # Тесты для ленты заказов.
 
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.main_page import MainPage
 from pages.orders_feed_page import OrdersFeedPage
 from pages.personal_account_page import PersonalAccountPage
@@ -20,6 +18,7 @@ class TestOrdersFeed:
         # Проверка, что клик на заказ открывает модальное окно с деталями.
         orders_feed_page = OrdersFeedPage(driver)
         orders_feed_page.open(PAGE_PATHS["feed"])
+        orders_feed_page.wait_for_feed_loaded()
         
         orders_feed_page.click_order(0)
         
@@ -48,10 +47,8 @@ class TestOrdersFeed:
         personal_account_page = PersonalAccountPage(driver)
         personal_account_page.wait_for_element_to_be_visible(personal_account_page.locators.ORDERS_HISTORY_BUTTON)
         personal_account_page.click_orders_history()
-
-        wait = WebDriverWait(driver, 40)
-        wait.until(lambda d: "order-history" in d.current_url)
-        wait.until(lambda d: len(personal_account_page.get_history_order_numbers()) > 0)
+        personal_account_page.wait_for_orders_history_page()
+        personal_account_page.wait_for_history_has_orders()
 
         history_numbers = personal_account_page.get_history_order_numbers()
         assert history_numbers, "История заказов пуста"
@@ -60,9 +57,8 @@ class TestOrdersFeed:
         # Переходим в ленту заказов
         main_page.click_orders_feed()
         orders_feed_page = OrdersFeedPage(driver)
-        orders_feed_page.wait_for_element_to_be_visible(orders_feed_page.locators.ORDER_ITEM)
-
-        wait.until(lambda d: order_number in orders_feed_page.get_feed_order_numbers())
+        orders_feed_page.wait_for_feed_loaded()
+        orders_feed_page.wait_for_order_in_feed(order_number)
         feed_numbers = orders_feed_page.get_feed_order_numbers()
 
         assert order_number in feed_numbers, \
@@ -89,8 +85,7 @@ class TestOrdersFeed:
         
         # Проверяем счетчик
         orders_feed_page.open(PAGE_PATHS["feed"])
-        wait = WebDriverWait(driver, 20)
-        wait.until(lambda d: orders_feed_page.get_total_orders_count() > initial_count)
+        orders_feed_page.wait_for_total_orders_count_greater(initial_count)
         new_count = orders_feed_page.get_total_orders_count()
         
         assert new_count > initial_count, \
@@ -117,8 +112,7 @@ class TestOrdersFeed:
         
         # Проверяем счетчик
         orders_feed_page.open(PAGE_PATHS["feed"])
-        wait = WebDriverWait(driver, 20)
-        wait.until(lambda d: orders_feed_page.get_today_orders_count() > initial_count)
+        orders_feed_page.wait_for_today_orders_count_greater(initial_count)
         new_count = orders_feed_page.get_today_orders_count()
         
         assert new_count > initial_count, \
@@ -146,10 +140,8 @@ class TestOrdersFeed:
         personal_account_page = PersonalAccountPage(driver)
         personal_account_page.wait_for_element_to_be_visible(personal_account_page.locators.ORDERS_HISTORY_BUTTON)
         personal_account_page.click_orders_history()
-
-        wait = WebDriverWait(driver, 20)
-        wait.until(lambda d: "order-history" in d.current_url)
-        wait.until(lambda d: len(personal_account_page.get_history_order_numbers()) > 0)
+        personal_account_page.wait_for_orders_history_page()
+        personal_account_page.wait_for_history_has_orders()
         history_numbers = personal_account_page.get_history_order_numbers()
         assert history_numbers, "История заказов пуста"
         order_number = history_numbers[0]
@@ -158,8 +150,7 @@ class TestOrdersFeed:
         orders_feed_page.open(PAGE_PATHS["feed"])
         
         # Ждем появления заказа в разделе "В работе"
-        wait = WebDriverWait(driver, 20)
-        wait.until(lambda d: order_number in orders_feed_page.get_in_progress_orders())
+        orders_feed_page.wait_for_order_in_progress(order_number)
         
         in_progress_orders = orders_feed_page.get_in_progress_orders()
         

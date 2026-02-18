@@ -1,8 +1,6 @@
 # Тесты основного функционала.
 
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.main_page import MainPage
 from pages.login_page import LoginPage
 from pages.orders_feed_page import OrdersFeedPage
@@ -20,16 +18,8 @@ class TestMainFunctionality:
         main_page = MainPage(driver)
         main_page.open(PAGE_PATHS["feed"])
         
-        # Запоминаем URL до клика
-        url_before = driver.current_url
-        
         main_page.click_constructor()
-        
-        # Ждем изменения URL или появления элемента конструктора
-        WebDriverWait(driver, 5).until(
-            lambda d: d.current_url != url_before or 
-            EC.visibility_of_element_located(main_page.locators.CONSTRUCTOR_AREA)(d)
-        )
+        main_page.wait_for_constructor_opened()
     
     @allure.story("Навигация")
     @allure.title("Переход по клику на ленту заказов")
@@ -41,6 +31,7 @@ class TestMainFunctionality:
         main_page.click_orders_feed()
         
         orders_feed_page = OrdersFeedPage(driver)
+        orders_feed_page.wait_for_feed_loaded()
         assert orders_feed_page.is_element_visible(orders_feed_page.locators.ORDER_ITEM), \
             "Не удалось перейти в ленту заказов"
     
@@ -72,9 +63,8 @@ class TestMainFunctionality:
         # Закрываем модальное окно через крестик
         main_page.close_ingredient_modal()
         
-        # Ждем исчезновения модального окна (явное ожидание события)
-        wait = WebDriverWait(driver, 5)
-        wait.until(EC.invisibility_of_element_located(main_page.locators.INGREDIENT_DETAILS_MODAL))
+        # Ждем исчезновения модального окна
+        main_page.wait_for_ingredient_modal_closed()
         
         # Модальное окно закрыто (проверено через ожидание исчезновения)
     
@@ -113,4 +103,3 @@ class TestMainFunctionality:
         
         assert main_page.is_order_modal_opened(), \
             "Заказ не был оформлен"
-

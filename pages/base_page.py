@@ -101,8 +101,13 @@ class BasePage:
         WebDriverWait(self.driver, timeout).until(
             EC.url_changes(original_url)
         )
+
+    def wait_for_url_contains(self, text, timeout=10):
+        # Дождаться, что URL содержит текст.
+        WebDriverWait(self.driver, timeout).until(
+            EC.url_contains(text)
+        )
     
     def get_current_url(self):
         # Получить текущий URL.
         return self.driver.current_url
-
